@@ -86,7 +86,7 @@ end
 -- @param mode string Keymap mode
 -- @param runtime_keymaps table List to add processed keymap to
 -- @param is_buffer_local boolean Whether this is a buffer-local keymap
-function M._process_single_keymap(keymap, mode, runtime_keymaps, is_buffer_local)
+function M._process_single_keymap(keymap, mode, runtime_keymaps, _is_buffer_local)
   if not keymap.lhs or keymap.lhs == "" then
     return
   end

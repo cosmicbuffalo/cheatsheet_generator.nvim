@@ -19,11 +19,11 @@ function M.parse_plugin_keymaps(config)
     local success, plugins_handle = pcall(io.popen, cmd)
     if success and plugins_handle then
       local file_success, files = pcall(function()
-        local files = {}
+        local found = {}
         for file in plugins_handle:lines() do
-          table.insert(files, file)
+          table.insert(found, file)
         end
-        return files
+        return found
       end)
       plugins_handle:close()
 
@@ -44,11 +44,11 @@ function M.parse_plugin_keymaps(config)
   local ft_success, ftplugin_handle = pcall(io.popen, ftplugin_cmd)
   if ft_success and ftplugin_handle then
     local file_success, files = pcall(function()
-      local files = {}
+      local found = {}
       for file in ftplugin_handle:lines() do
-        table.insert(files, file)
+        table.insert(found, file)
       end
-      return files
+      return found
     end)
     ftplugin_handle:close()
 

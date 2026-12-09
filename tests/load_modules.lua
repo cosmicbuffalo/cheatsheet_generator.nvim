@@ -16,6 +16,7 @@ for _, file in ipairs(vim.fn.glob(root .. "/lua/cheatsheet_generator/*.lua", fal
 end
 
 if #failures > 0 then
+  -- selene: allow(incorrect_standard_library_use) -- selene\'s lua51 std lacks file methods
   io.stderr:write("Modules failed to load:\n" .. table.concat(failures, "\n") .. "\n")
   os.exit(1)
 end
