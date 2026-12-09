@@ -20,7 +20,7 @@ A Neovim plugin for automatically generating comprehensive keymap cheatsheets in
 
 ```lua
 {
-  "your-username/cheatsheet_generator.nvim",
+  "cosmicbuffalo/cheatsheet_generator.nvim",
   opts = {
     -- Configuration options (see below)
   },
@@ -59,7 +59,7 @@ require("cheatsheet_generator").setup({
     enabled = true,
     -- change this if you want to use a different file for built in keymaps
     module = "cheatsheet_generator.built_in_keymaps", 
-    -- change this to modify the display order of built in keymaps
+    -- accepted but not used yet: built-in sections are always listed in this default order
     section_order = {
         "mode_changes",
         "motions",
@@ -86,7 +86,7 @@ require("cheatsheet_generator").setup({
     title = "Neovim Keymap Cheatsheet",
     include_date = true, -- set to false to omit the "Up to date as of" line, keeping output stable for CI diffs
     generation_info = {
-      enabled = true,
+      enabled = true, -- accepted but not used yet: the generation line is always written
     },
     runtime_note = {
       enabled = true,
@@ -123,7 +123,7 @@ manual_keymaps = {
 - **`keymap`** (required): The key combination (e.g., `"<C-t>"`, `"<leader>ff"`, `"dd"`)
 - **`mode`** (required): The mode(s) where this keymap is active (e.g., `"n"`, `"i"`, `"v"`)
 - **`desc`** (required): Human-readable description of what the keymap does
-- **`source`** (optional): Source file reference (defaults to `"manually added"`)
+- **`source`** (optional): Source file reference (defaults to `"Manual addition"`)
 
 #### Plugin Name Format
 
@@ -216,7 +216,7 @@ The plugin detects keymaps from multiple sources:
 1. **Built-in Neovim defaults** - Standard Vim/Neovim keymaps
 2. **Custom configuration** - Your personal keymaps from config files
 3. **Plugin specifications** - Keymaps defined in lazy.nvim plugin specs
-4. **Runtime keymaps** - Dynamically created keymaps from running plugins
+4. **Recipe plugins** - Keymaps in the `lazy.lua` of plugins installed under `stdpath("data")/lazy`
 5. **Filetype plugins** - Language-specific keymaps from ftplugin files
 
 ## Output Format
