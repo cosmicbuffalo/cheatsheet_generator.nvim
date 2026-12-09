@@ -126,7 +126,7 @@ function M.get_github_info(config)
     return handle:read("*line")
   end)
 
-  local close_success = pcall(function()
+  pcall(function()
     handle:close()
   end)
 
@@ -221,7 +221,7 @@ function M.consolidate_keymaps(keymaps)
   local keymap_groups = {}
   local essential_order_map = {}
 
-  for i, km in ipairs(keymaps) do
+  for _, km in ipairs(keymaps) do
     if km.built_in_section and km.built_in_order then
       essential_order_map[km.keymap .. "|" .. km.source] = km.built_in_order
     end

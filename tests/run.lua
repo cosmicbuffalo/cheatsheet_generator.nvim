@@ -48,7 +48,6 @@ local function generate(output, overrides)
       vim.json.encode(config),
     }, { cwd = fixture, text = true, env = { XDG_DATA_HOME = data_home } })
     :wait()
-  -- external_script.lua exits 0 even when it prints an error, so check for both.
   if result.code ~= 0 or (result.stdout or ""):find("Error:", 1, true) or vim.fn.filereadable(out_file) == 0 then
     error(("generator failed (exit %d)\n%s%s"):format(result.code, result.stdout or "", result.stderr or ""))
   end
@@ -111,10 +110,39 @@ check(
   has(without_built_ins, "| `<leader>xe` | `n` | Open Example |")
 )
 
+local ordered = generate({ include_date = false }, { built_in_keymaps = { section_order = { "folds", "motions" } } })
+local folds_at, motions_at, search_at =
+  ordered:find("## Folds", 1, true), ordered:find("## Motions", 1, true), ordered:find("## Search", 1, true)
+check(
+  "built_in_keymaps.section_order puts listed sections first",
+  folds_at and motions_at and folds_at < motions_at,
+  ("Folds at %s, Motions at %s"):format(tostring(folds_at), tostring(motions_at))
+)
+check("built_in_keymaps.section_order keeps unlisted sections", search_at and motions_at and motions_at < search_at)
+
+check("generation info is included by default", has(md, "This cheatsheet is automatically generated"))
+local no_info = generate({ include_date = false, generation_info = { enabled = false } })
+check("generation_info.enabled = false leaves out the generation info", not has(no_info, "automatically generated"))
+check("generation_info.enabled = false keeps keymaps", has(no_info, "| `<leader>xe` | `n` | Open Example |"))
+
+-- A failed run must exit non-zero: an invalid config fails validation
+local failed = vim
+  .system({
+    vim.v.progpath,
+    "--clean",
+    "--headless",
+    "-l",
+    script,
+    vim.json.encode({ output = { file = vim.fn.tempname() .. ".md", title = 1 } }),
+  }, { cwd = fixture, text = true, env = { XDG_DATA_HOME = data_home } })
+  :wait()
+check("a failed run exits non-zero", failed.code ~= 0, ("exit %d: %s"):format(failed.code, failed.stdout or ""))
+
 local dated = generate({ include_date = true })
 check("include_date = true adds the date", dated:find(os.date("%Y-%m-%d"), 1, true) ~= nil)
 
 if #failures > 0 then
+  -- selene: allow(incorrect_standard_library_use) -- selene\'s lua51 std lacks file methods
   io.stderr:write(("%d check(s) failed: %s\n"):format(#failures, table.concat(failures, ", ")))
   os.exit(1)
 end
