@@ -125,20 +125,20 @@ end
 -- @param prefix_groups table Prefix-based groupings
 -- @param config table Configuration object
 function M._generate_sections(lines, categories, prefix_groups, config)
-  local built_in_sections = {}
   local prefix_sections = {}
   local plugin_sections = {}
   local other_sections = {}
 
   for category, category_data in pairs(categories) do
-    if category_data.is_built_in then
-      table.insert(built_in_sections, category)
-    elseif category:match("^Plugin: ") then
-      table.insert(plugin_sections, category)
-    elseif prefix_groups[category] then
-      table.insert(prefix_sections, category)
-    else
-      table.insert(other_sections, category)
+    -- Built-in categories are emitted separately, in built_in_order below
+    if not category_data.is_built_in then
+      if category:match("^Plugin: ") then
+        table.insert(plugin_sections, category)
+      elseif prefix_groups[category] then
+        table.insert(prefix_sections, category)
+      else
+        table.insert(other_sections, category)
+      end
     end
   end
 
@@ -384,13 +384,10 @@ function M._categorize_keymaps_by_function(keymaps)
   local plugin_groups = {}
   local essential_sections = {}
 
-  local built_in_keymaps = {}
   local non_built_in_keymaps = {}
 
   for _, keymap in ipairs(keymaps) do
     if keymap.built_in_section then
-      table.insert(built_in_keymaps, keymap)
-
       if not essential_sections[keymap.built_in_section] then
         essential_sections[keymap.built_in_section] = {}
       end

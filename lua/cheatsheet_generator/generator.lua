@@ -7,7 +7,7 @@ local M = {}
 -- @param config table Plugin configuration
 -- @param context string Generation context (e.g., "manual", "pre-commit")
 -- @return boolean Success status
-function M.generate(config, context)
+function M.generate(config, _context)
   local script_path = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h") .. "/external_script.lua"
 
   -- Prepare config as JSON string
@@ -38,7 +38,7 @@ function M.generate(config, context)
   end
 
   local output = handle:read("*a")
-  local success, exit_type, exit_code = handle:close()
+  local success, _exit_type, exit_code = handle:close()
 
   if not success then
     error("External script failed with exit code " .. (exit_code or "unknown") .. "\nOutput: " .. output)

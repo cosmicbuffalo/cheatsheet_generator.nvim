@@ -115,6 +115,7 @@ local dated = generate({ include_date = true })
 check("include_date = true adds the date", dated:find(os.date("%Y-%m-%d"), 1, true) ~= nil)
 
 if #failures > 0 then
+  -- selene: allow(incorrect_standard_library_use) -- selene\'s lua51 std lacks file methods
   io.stderr:write(("%d check(s) failed: %s\n"):format(#failures, table.concat(failures, ", ")))
   os.exit(1)
 end

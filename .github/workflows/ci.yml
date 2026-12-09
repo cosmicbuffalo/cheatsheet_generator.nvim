@@ -19,6 +19,18 @@ jobs:
           version: 2.3.1
           args: --check .
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint with Selene
+        uses: cosmicbuffalo/selene-action@v1.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --display-style=quiet .
+
   test:
     name: test (${{ matrix.nvim }})
     runs-on: ubuntu-latest
