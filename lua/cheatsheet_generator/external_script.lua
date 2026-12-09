@@ -78,4 +78,10 @@ local function main()
   return 0
 end
 
-main()
+-- Exit with main()'s status, so callers (e.g. CI or :CheatsheetGenerate) can tell a failed run apart
+local ok, code = pcall(main)
+if not ok then
+  print("Error: " .. tostring(code))
+  os.exit(1)
+end
+os.exit(code)

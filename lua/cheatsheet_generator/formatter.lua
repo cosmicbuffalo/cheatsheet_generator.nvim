@@ -25,7 +25,10 @@ function M.generate_markdown(keymaps, config)
     table.insert(lines, "")
   end
 
-  M._add_generation_info(lines, config)
+  local generation_info = config and config.output and config.output.generation_info
+  if not (generation_info and generation_info.enabled == false) then
+    M._add_generation_info(lines, config)
+  end
 
   M._add_mode_legend(lines)
 
@@ -142,7 +145,7 @@ function M._generate_sections(lines, categories, prefix_groups, config)
     end
   end
 
-  local built_in_order = {
+  local default_built_in_order = {
     "mode_changes",
     "motions",
     "edit_operations",
@@ -155,6 +158,20 @@ function M._generate_sections(lines, categories, prefix_groups, config)
     "navigation",
     "folds",
   }
+
+  -- Sections in built_in_keymaps.section_order come first, in that order; any built-in section
+  -- it leaves out follows in the default order, so none is dropped silently
+  local built_in_order = {}
+  local seen = {}
+  local configured = config and config.built_in_keymaps and config.built_in_keymaps.section_order
+  for _, list in ipairs({ configured or {}, default_built_in_order }) do
+    for _, section_name in ipairs(list) do
+      if not seen[section_name] then
+        seen[section_name] = true
+        table.insert(built_in_order, section_name)
+      end
+    end
+  end
 
   for _, section_name in ipairs(built_in_order) do
     if categories[section_name] and categories[section_name].is_built_in then
