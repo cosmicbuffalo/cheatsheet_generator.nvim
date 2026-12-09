@@ -25,17 +25,16 @@ First tagged release.
 - **Lua API** (`require("cheatsheet_generator")`): `setup(opts)`, `generate(context)`, `generate_with_context(context)`, `install_hook()`, `get_config()`, `create_commands()`
 - **Options**:
   - `plugin_dirs`, `config_keymap_files`, `manual_keymaps` (`keymap`, `mode`, `desc` required; `source` optional, default `"Manual addition"`)
-  - `built_in_keymaps.enabled` (`false` leaves out built-in keymaps and their header line) and `built_in_keymaps.module` (a different built-in keymap definitions module)
+  - `built_in_keymaps.enabled` (`false` leaves out built-in keymaps and their header line), `built_in_keymaps.module` (a different built-in keymap definitions module) and `built_in_keymaps.section_order` (listed sections come first, in that order; sections it leaves out follow in the default order)
   - `git.enabled` (`false` leaves config sources as plain text), `git.base_url` (used instead of the `origin` remote; https, ssh, trailing-slash and `.git` forms are accepted), `git.default_branch` (default `"main"`)
   - `output.file`, `output.title`, `output.include_date` (`false` omits the "Up to date as of" line so unchanged configs produce identical output for CI diffs), `output.runtime_note.enabled` and `output.runtime_note.keymap_search`
-  - `output.generation_info.script_path` / `hook_path` (links in the header line) and `output.github_info = { url, branch }` (overrides all of `git.*` for links)
+  - `output.generation_info.enabled` (`false` leaves out the "automatically generated" header and its list of sources), `output.generation_info.script_path` / `hook_path` (links in that header) and `output.github_info = { url, branch }` (overrides all of `git.*` for links)
 - **Config validation**: invalid option types fail generation with a message naming the option
+- **Exit status**: the generator script exits non-zero when generation fails (invalid config, unwritable output, or an error), so `:CheatsheetGenerate` and CI can detect it
 
 ### Behavior worth knowing
 - Generation runs in a separate `nvim --clean --headless` process started in `~/.config/nvim` (or `~/.config/$NVIM_APPNAME`), whatever the current directory. `output.file` and the scanned paths are relative to that directory, and `XDG_CONFIG_HOME` isn't consulted
-- The generator script exits 0 even when it fails (it prints an `Error:` line instead), so `:CheatsheetGenerate` can report success when nothing was written. CI that runs it should check the output, as `tests/run.lua` does
 - Keymaps are found by matching lines of Lua source, not by running the config, so keymaps built dynamically (loops, helper functions, plugin defaults) are missed. `manual_keymaps` fills the gaps
 - Recipe repos are read from `stdpath("data")/lazy`, so output depends on which plugins are installed on the machine that generates it
 - The pre-commit hook gives generation 3 seconds (`timeout 3s`, which must be on `PATH`) and treats a timeout as success. It always stages `CHEATSHEET.md`, even if `output.file` is different, and installing it replaces any existing pre-commit hook
-- `built_in_keymaps.section_order` and `output.generation_info.enabled` are accepted and validated but have no effect yet: built-in sections use the default order, and the generation line is always written
 - Sections for plugins with `enabled = false` say the plugin "needs to be enabled in `neovim-dotfiles-personal`", a note specific to the Braintree config layout

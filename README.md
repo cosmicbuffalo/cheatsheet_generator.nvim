@@ -59,7 +59,7 @@ require("cheatsheet_generator").setup({
     enabled = true,
     -- change this if you want to use a different file for built in keymaps
     module = "cheatsheet_generator.built_in_keymaps", 
-    -- accepted but not used yet: built-in sections are always listed in this default order
+    -- change this to modify the display order of built in keymaps (sections left out follow in the default order)
     section_order = {
         "mode_changes",
         "motions",
@@ -86,7 +86,7 @@ require("cheatsheet_generator").setup({
     title = "Neovim Keymap Cheatsheet",
     include_date = true, -- set to false to omit the "Up to date as of" line, keeping output stable for CI diffs
     generation_info = {
-      enabled = true, -- accepted but not used yet: the generation line is always written
+      enabled = true, -- set to false to leave out the "automatically generated" header
     },
     runtime_note = {
       enabled = true,
